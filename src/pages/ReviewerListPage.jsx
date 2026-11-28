@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -10,7 +10,9 @@ import { StatCard } from '../components/ui/StatCard';
 import { Spinner } from '../components/ui/Spinner';
 import { ParticipantList } from '../components/features/ParticipantList';
 
-export function ReviewerListPage({ data }) {
+export function ReviewerListPage({ data: propData }) {
+  const outletData = useOutletContext();
+  const data = propData || outletData;
   const { profile, logout } = useAuth();
   const navigate = useNavigate();
 

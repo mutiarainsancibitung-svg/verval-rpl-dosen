@@ -1,5 +1,4 @@
-import { AnimatePresence } from 'framer-motion';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { ToastContext, useToastState } from './hooks/useToast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { useReviewerData } from './hooks/useReviewerData';
@@ -12,9 +11,8 @@ import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-function ReviewerWorkspace() {
+function ReviewerGuardLayout() {
   const { isAuthenticated, role } = useAuth();
-  const location = useLocation();
   const reviewerData = useReviewerData();
 
   if (!isAuthenticated || role !== 'reviewer') {
@@ -24,18 +22,7 @@ function ReviewerWorkspace() {
     return <LoginPage />;
   }
 
-  return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<ReviewerListPage data={reviewerData} />} />
-        <Route
-          path="/peserta/:rowNumber"
-          element={<ReviewerDetailPage data={reviewerData} />}
-        />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </AnimatePresence>
-  );
+  return <Outlet context={reviewerData} />;
 }
 
 function AdminEntry() {
@@ -57,8 +44,10 @@ function AppRoutes() {
     <Routes>
       <Route path="/admin" element={<AdminEntry />} />
       <Route path="/admin/login" element={<Navigate to="/admin" replace />} />
-      <Route path="/" element={<ReviewerWorkspace />} />
-      <Route path="/peserta/:rowNumber" element={<ReviewerWorkspace />} />
+      <Route element={<ReviewerGuardLayout />}>
+        <Route path="/" element={<ReviewerListPage />} />
+        <Route path="/peserta/:rowNumber" element={<ReviewerDetailPage />} />
+      </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

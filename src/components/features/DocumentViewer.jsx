@@ -56,6 +56,7 @@ export function DocumentViewer({ doc, categoryTitle, categoryLabel }) {
             </div>
 
             <iframe
+              key={embedUrl}
               title={categoryTitle || categoryLabel || 'Dokumen'}
               src={embedUrl}
               className="flex-1 w-full min-h-0 border-0 bg-white"

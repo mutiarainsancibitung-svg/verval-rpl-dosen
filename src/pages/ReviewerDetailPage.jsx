@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { DEFAULT_CATEGORY_ID } from '../constants/categories';
@@ -17,7 +17,9 @@ function scoresEqual(a, b) {
   return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 }
 
-export function ReviewerDetailPage({ data }) {
+export function ReviewerDetailPage({ data: propData }) {
+  const outletData = useOutletContext();
+  const data = propData || outletData;
   const { rowNumber } = useParams();
   const navigate = useNavigate();
   const { profile, logout } = useAuth();
