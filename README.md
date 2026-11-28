@@ -10,7 +10,7 @@ Frontend React (Vite + Tailwind CSS v3) + Cloudflare Pages Function Proxy (`/api
    - `C`: Akun Penilai
    - `D`: Password
 
-2. **`Nilai RPL`** (header baris 1, data mulai baris 2)
+2. **`Nilai RPL`** (header baris 1–2, data mulai baris 3)
    - `B`: Akun Peserta
    - `C`: Nama Peserta (baris kosong diabaikan)
    - `D`–`H`: Tautan dokumen (`pedagogik`, `perangkat`, `profesional`, `administrasi`, `inovasi`) — mendukung URL langsung, rich-text hyperlink, maupun rumus `HYPERLINK(...)`

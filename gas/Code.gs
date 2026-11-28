@@ -19,6 +19,7 @@ const APP_CONFIG = {
   },
   HEADER_ROW: 1,
   DATA_START_ROW: 2,
+  STUDENT_DATA_START_ROW: 3,
   REVIEWER_COLS: {
     ID: 1,       // A
     NAME: 2,     // B
@@ -349,7 +350,7 @@ function saveScore(token, rowNumber, categoryId, indicatorIndex, score) {
   });
 
   if (!category) throw new Error('Kategori penilaian tidak dikenali.');
-  if (!Number.isInteger(row) || row < APP_CONFIG.DATA_START_ROW) {
+  if (!Number.isInteger(row) || row < APP_CONFIG.STUDENT_DATA_START_ROW) {
     throw new Error('Baris mahasiswa tidak valid.');
   }
   if (!Number.isInteger(index) || index < 0 || index > 2) {
@@ -402,7 +403,7 @@ function saveCategoryScores(token, rowNumber, categoryId, scores) {
     return item.id === String(categoryId);
   });
   if (!category) throw new Error('Kategori penilaian tidak dikenali.');
-  if (!Number.isInteger(row) || row < APP_CONFIG.DATA_START_ROW) {
+  if (!Number.isInteger(row) || row < APP_CONFIG.STUDENT_DATA_START_ROW) {
     throw new Error('Baris mahasiswa tidak valid.');
   }
   if (!Array.isArray(scores) || scores.length !== 3) {
@@ -455,7 +456,7 @@ function resetCategoryScores(token, rowNumber, categoryId) {
     return item.id === String(categoryId);
   });
   if (!category) throw new Error('Kategori penilaian tidak dikenali.');
-  if (!Number.isInteger(row) || row < APP_CONFIG.DATA_START_ROW) {
+  if (!Number.isInteger(row) || row < APP_CONFIG.STUDENT_DATA_START_ROW) {
     throw new Error('Baris mahasiswa tidak valid.');
   }
 
@@ -573,13 +574,13 @@ function getPublicCategories_() {
 function readStudentData_() {
   const sheet = getSheet_(APP_CONFIG.SHEETS.STUDENTS);
   const lastRow = sheet.getLastRow();
-  if (lastRow < APP_CONFIG.DATA_START_ROW) {
+  if (lastRow < APP_CONFIG.STUDENT_DATA_START_ROW) {
     return { sheet: sheet, rows: [] };
   }
 
-  const rowCount = lastRow - APP_CONFIG.DATA_START_ROW + 1;
+  const rowCount = lastRow - APP_CONFIG.STUDENT_DATA_START_ROW + 1;
   const width = 25; // Through column Y
-  const range = sheet.getRange(APP_CONFIG.DATA_START_ROW, 1, rowCount, width);
+  const range = sheet.getRange(APP_CONFIG.STUDENT_DATA_START_ROW, 1, rowCount, width);
   const values = range.getValues();
   const displayValues = range.getDisplayValues();
   const formulas = range.getFormulas();
@@ -587,7 +588,7 @@ function readStudentData_() {
 
   const rows = values.map(function(row, index) {
     return {
-      rowNumber: APP_CONFIG.DATA_START_ROW + index,
+      rowNumber: APP_CONFIG.STUDENT_DATA_START_ROW + index,
       values: row,
       display: displayValues[index],
       formulas: formulas[index],
@@ -969,7 +970,7 @@ function doPost(e) {
 function verifyStudentRowAccount_(rowNumber, expectedAccount) {
   if (expectedAccount === undefined || expectedAccount === null) return;
   const row = Number(rowNumber);
-  if (!Number.isInteger(row) || row < APP_CONFIG.DATA_START_ROW) return;
+  if (!Number.isInteger(row) || row < APP_CONFIG.STUDENT_DATA_START_ROW) return;
   const sheet = getSheet_(APP_CONFIG.SHEETS.STUDENTS);
   if (row > sheet.getLastRow()) return;
   const rowAccount = String(sheet.getRange(row, APP_CONFIG.STUDENT_COLS.ACCOUNT).getDisplayValue() || '').trim();
