@@ -14,6 +14,17 @@
   </head>
   <body class="bg-canvas text-slate-900 antialiased">
     <div id="root"></div>
+    <script>
+      window.addEventListener('error', function (event) {
+        var root = document.getElementById('root');
+        if (root && root.childElementCount === 0) {
+          var box = document.createElement('div');
+          box.style.cssText = 'max-width:520px;margin:48px auto;padding:20px;background:#fff1f2;border:1px solid #f3c4ca;border-radius:14px;font:13px/1.6 sans-serif;color:#9f2634';
+          box.textContent = 'Gagal memuat halaman: ' + (event.message || 'Kesalahan skrip');
+          root.appendChild(box);
+        }
+      });
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { DEFAULT_CATEGORY_ID } from '../constants/categories';
+import { CATEGORY_DEFINITIONS, DEFAULT_CATEGORY_ID } from '../constants/categories';
 import { TOTAL_INDICATORS } from '../constants/scores';
 import { isCategoryComplete } from '../utils/format';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -19,24 +18,27 @@ function scoresEqual(a, b) {
 
 export function ReviewerDetailPage({ data: propData }) {
   const outletData = useOutletContext();
-  const data = propData || outletData;
+  const data = propData || outletData || {};
   const { rowNumber } = useParams();
   const navigate = useNavigate();
   const { profile, logout } = useAuth();
 
+  const categories =
+    Array.isArray(data.categories) && data.categories.length > 0
+      ? data.categories
+      : CATEGORY_DEFINITIONS;
+  const indicators = Array.isArray(data.indicators) ? data.indicators : [];
+  const students = Array.isArray(data.students) ? data.students : [];
   const {
-    categories,
-    indicators,
-    students,
-    isLoading,
-    isMutating,
+    isLoading = false,
+    isMutating = false,
     saveCategoryScores,
     resetCategoryScores,
   } = data;
 
   const targetRow = Number(rowNumber);
   const student = useMemo(
-    () => students.find((s) => s.rowNumber === targetRow) || null,
+    () => students.find((s) => Number(s.rowNumber) === targetRow) || null,
     [students, targetRow]
   );
 
@@ -196,13 +198,7 @@ export function ReviewerDetailPage({ data: propData }) {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 10 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -10 }}
-      transition={{ duration: 0.2 }}
-      className="min-h-screen bg-[#f4f7fb]"
-    >
+    <div className="min-h-screen bg-[#f4f7fb]">
       <PageHeader
         title="Ruang Penilaian"
         subtitle="Sistem Penilaian RPL · PPG UIN Jakarta"
@@ -312,6 +308,6 @@ export function ReviewerDetailPage({ data: propData }) {
         }}
         onCancel={() => setLeaveDialogOpen(false)}
       />
-    </motion.div>
+    </div>
   );
 }
