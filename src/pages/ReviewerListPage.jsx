@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useDebounce } from '../hooks/useDebounce';
-import { buildParticipantDetailPath } from '../constants/routes';
 import { PageHeader } from '../components/ui/PageHeader';
 import { StatCard } from '../components/ui/StatCard';
 import { Spinner } from '../components/ui/Spinner';
@@ -14,7 +13,6 @@ export function ReviewerListPage({ data: propData }) {
   const outletData = useOutletContext();
   const data = propData || outletData;
   const { profile, logout } = useAuth();
-  const navigate = useNavigate();
 
   const {
     students,
@@ -175,9 +173,6 @@ export function ReviewerListPage({ data: propData }) {
               <ParticipantList
                 students={filteredStudents}
                 hasActiveFilter={hasActiveFilter}
-                onSelectStudent={(student) =>
-                  navigate(buildParticipantDetailPath(student.rowNumber))
-                }
               />
             </section>
           </>

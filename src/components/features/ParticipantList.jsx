@@ -1,6 +1,7 @@
 import { ParticipantRow } from './ParticipantRow';
+import { buildParticipantDetailPath } from '../../constants/routes';
 
-export function ParticipantList({ students, onSelectStudent, hasActiveFilter }) {
+export function ParticipantList({ students, hasActiveFilter }) {
   if (!students || students.length === 0) {
     return (
       <div className="py-8 px-4 text-center text-[#7b8ba0] text-xs leading-relaxed">
@@ -18,7 +19,7 @@ export function ParticipantList({ students, onSelectStudent, hasActiveFilter }) 
           key={`${student.rowNumber}-${student.account}`}
           student={student}
           index={index}
-          onSelect={() => onSelectStudent(student)}
+          to={buildParticipantDetailPath(student.rowNumber)}
         />
       ))}
     </div>

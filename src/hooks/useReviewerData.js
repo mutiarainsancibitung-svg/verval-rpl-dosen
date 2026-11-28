@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { call } from '../services/api';
 import { CATEGORY_DEFINITIONS, mergeCategoriesWithMetadata } from '../constants/categories';
 import { computeStudentSummary, formatPercentage } from '../utils/format';
+import { normalizeStudents } from '../utils/normalize';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from './useToast';
 
@@ -12,10 +13,12 @@ export function useReviewerData() {
   const [categories, setCategories] = useState(CATEGORY_DEFINITIONS);
   const [indicators, setIndicators] = useState([]);
   const [students, setStudents] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(Boolean(token && isAuthenticated && role === 'reviewer'));
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isMutating, setIsMutating] = useState(false);
   const [error, setError] = useState('');
+
+  const categoryIds = useMemo(() => categories.map((c) => c.id), [categories]);
 
   const fetchInitial = useCallback(async () => {
     if (!token || !isAuthenticated || role !== 'reviewer') {
@@ -27,9 +30,14 @@ export function useReviewerData() {
     setError('');
     try {
       const res = await call('getInitialData', {}, token);
-      setCategories(mergeCategoriesWithMetadata(res.categories));
-      setIndicators(Array.isArray(res.indicators) ? res.indicators : []);
-      setStudents(Array.isArray(res.students) ? res.students : []);
+      const mergedCategories = mergeCategoriesWithMetadata(res.categories);
+      setCategories(mergedCategories);
+      setIndicators(
+        Array.isArray(res.indicators)
+          ? res.indicators.filter((item) => item && typeof item === 'object')
+          : []
+      );
+      setStudents(normalizeStudents(res.students, mergedCategories.map((c) => c.id)));
     } catch (err) {
       setError(err.message || 'Gagal memuat data penilaian.');
     } finally {
@@ -46,16 +54,14 @@ export function useReviewerData() {
     setIsRefreshing(true);
     try {
       const res = await call('getReviewerStudents', {}, token);
-      setStudents(Array.isArray(res.students) ? res.students : []);
+      setStudents(normalizeStudents(res.students, categoryIds));
       showToast('Data peserta berhasil diperbarui.', 'success');
     } catch (err) {
       showToast(err.message || 'Gagal memperbarui data peserta.', 'error');
     } finally {
       setIsRefreshing(false);
     }
-  }, [token, showToast]);
-
-  const categoryIds = useMemo(() => categories.map((c) => c.id), [categories]);
+  }, [token, categoryIds, showToast]);
 
   const saveCategoryScores = useCallback(
     async ({ rowNumber, account, categoryId, scores }) => {
@@ -70,10 +76,10 @@ export function useReviewerData() {
 
         setStudents((prev) =>
           prev.map((student) => {
-            if (student.rowNumber !== rowNumber) return student;
+            if (Number(student.rowNumber) !== Number(rowNumber)) return student;
             const nextScores = {
               ...student.scores,
-              [categoryId]: [...res.savedScores],
+              [categoryId]: Array.isArray(res.savedScores) ? [...res.savedScores] : [...scores],
             };
             const summary = computeStudentSummary(nextScores, categoryIds);
             return {
@@ -112,7 +118,7 @@ export function useReviewerData() {
 
         setStudents((prev) =>
           prev.map((student) => {
-            if (student.rowNumber !== rowNumber) return student;
+            if (Number(student.rowNumber) !== Number(rowNumber)) return student;
             const nextScores = {
               ...student.scores,
               [categoryId]: [null, null, null],

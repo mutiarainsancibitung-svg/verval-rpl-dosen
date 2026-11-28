@@ -32,15 +32,40 @@ export function ReviewerDetailPage({ data: propData }) {
   const {
     isLoading = false,
     isMutating = false,
+    error: dataError = '',
+    reloadInitial,
     saveCategoryScores,
     resetCategoryScores,
   } = data;
 
   const targetRow = Number(rowNumber);
+  const isValidTargetRow = Number.isInteger(targetRow) && targetRow > 0;
   const student = useMemo(
-    () => students.find((s) => Number(s.rowNumber) === targetRow) || null,
-    [students, targetRow]
+    () => (isValidTargetRow ? students.find((s) => Number(s.rowNumber) === targetRow) || null : null),
+    [students, targetRow, isValidTargetRow]
   );
+
+  // Jika peserta belum ada di memori (mis. halaman dibuka langsung / data lama),
+  // muat ulang data satu kali secara otomatis sebelum menyatakan "tidak ditemukan".
+  const [autoReloadedRow, setAutoReloadedRow] = useState(null);
+  const autoReloaded = autoReloadedRow === targetRow;
+  useEffect(() => {
+    if (student) {
+      if (autoReloadedRow === targetRow) {
+        setAutoReloadedRow(null);
+      }
+      return;
+    }
+    if (
+      isValidTargetRow &&
+      !isLoading &&
+      !autoReloaded &&
+      typeof reloadInitial === 'function'
+    ) {
+      setAutoReloadedRow(targetRow);
+      reloadInitial();
+    }
+  }, [student, isValidTargetRow, targetRow, isLoading, autoReloaded, autoReloadedRow, reloadInitial]);
 
   const [activeCategoryId, setActiveCategoryId] = useState(DEFAULT_CATEGORY_ID);
   const [drafts, setDrafts] = useState({});
@@ -77,7 +102,13 @@ export function ReviewerDetailPage({ data: propData }) {
 
   const hasAnyUnsavedDraft = Object.keys(unsavedMap).length > 0;
 
-  if (isLoading) {
+  const shouldWaitAutoReload =
+    isValidTargetRow &&
+    !student &&
+    !autoReloaded &&
+    typeof reloadInitial === 'function';
+
+  if (isLoading || shouldWaitAutoReload) {
     return (
       <div className="min-h-screen bg-[#f4f7fb]">
         <PageHeader
@@ -114,13 +145,30 @@ export function ReviewerDetailPage({ data: propData }) {
             <p className="text-xs text-[#7b8ba0]">
               Peserta mungkin tidak masuk dalam plotting Anda atau posisi baris Sheet berubah.
             </p>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="border border-[#9dbce7] bg-white rounded-[10px] px-4 py-2.5 text-[13px] font-extrabold text-[#173b68] hover:bg-[#f4f8ff]"
-            >
-              ← Kembali ke Daftar Peserta
-            </button>
+            {dataError && (
+              <p className="text-xs font-semibold text-[#e45c67]">{dataError}</p>
+            )}
+            <div className="flex flex-wrap justify-center gap-2">
+              {isValidTargetRow && typeof reloadInitial === 'function' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAutoReloadedRow(targetRow);
+                    reloadInitial();
+                  }}
+                  className="border border-[#dce6f1] bg-white rounded-[10px] px-4 py-2.5 text-[13px] font-extrabold text-[#173b68] hover:border-[#9dbce7]"
+                >
+                  Muat Ulang Data
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="border border-[#9dbce7] bg-white rounded-[10px] px-4 py-2.5 text-[13px] font-extrabold text-[#173b68] hover:bg-[#f4f8ff]"
+              >
+                ← Kembali ke Daftar Peserta
+              </button>
+            </div>
           </div>
         </main>
       </div>
