@@ -895,13 +895,20 @@ function doPost(e) {
       });
     }
 
-    const expectedSecret = PropertiesService.getScriptProperties().getProperty('PROXY_SECRET') || '';
-    const providedSecret = payload && payload._proxySecret ? String(payload._proxySecret) : '';
-    if (!expectedSecret || !constantTimeEquals_(providedSecret, expectedSecret)) {
+    const expectedSecret = String(PropertiesService.getScriptProperties().getProperty('PROXY_SECRET') || '').trim();
+    const providedSecret = payload && payload._proxySecret ? String(payload._proxySecret).trim() : '';
+    if (!expectedSecret) {
       return apiJsonResponse_({
         success: false,
         errorCode: 'INVALID_PROXY_SECRET',
-        message: 'Akses ditolak.'
+        message: 'PROXY_SECRET belum diatur pada Script Properties Apps Script.'
+      });
+    }
+    if (!constantTimeEquals_(providedSecret, expectedSecret)) {
+      return apiJsonResponse_({
+        success: false,
+        errorCode: 'INVALID_PROXY_SECRET',
+        message: 'Akses ditolak. PROXY_SECRET di Apps Script tidak cocok dengan Cloudflare Pages.'
       });
     }
 
