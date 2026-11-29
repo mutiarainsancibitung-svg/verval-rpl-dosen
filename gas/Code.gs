@@ -133,6 +133,7 @@ function onOpen() {
       .addItem('Atur Username dan Password Admin', 'setAdminCredentials')
       .addItem('Atur Proxy Secret API', 'setProxySecret')
       .addItem('Periksa Konfigurasi Sheet', 'testConfiguration')
+      .addItem('Diagnosa Struktur Sheet', 'testConfiguration')
       .addToUi();
   } catch (err) {
     // onOpen is optional when this project is standalone.
@@ -209,23 +210,41 @@ function diagnoseReviewers() {
   return report;
 }
 
-/** Basic configuration check. Run from Apps Script editor. */
+/** Basic configuration check (read-only). Run from Apps Script editor or menu. */
 function testConfiguration() {
   const required = [
     APP_CONFIG.SHEETS.REVIEWERS,
     APP_CONFIG.SHEETS.STUDENTS,
     APP_CONFIG.SHEETS.INDICATORS
   ];
-  const report = required.map(function(name) {
+  const sheetLines = required.map(function(name) {
     try {
       const sheet = getSheet_(name);
-      return name + ': OK (' + sheet.getLastRow() + ' baris)';
+      return '- ' + name + ': OK (' + sheet.getLastRow() + ' baris)';
     } catch (err) {
-      return name + ': TIDAK DITEMUKAN';
+      return '- ' + name + ': TIDAK DITEMUKAN';
     }
   });
-  Logger.log(report.join('\n'));
-  return report.join('\n');
+
+  const props = PropertiesService.getScriptProperties();
+  const propKeys = ['ADMIN_USERNAME', 'ADMIN_PASSWORD', 'PROXY_SECRET'];
+  const propLines = propKeys.map(function(key) {
+    const hasValue = Boolean(String(props.getProperty(key) || '').trim());
+    return '- ' + key + ': ' + (hasValue ? 'TERISI' : 'BELUM DIATUR');
+  });
+
+  const summary =
+    'Spreadsheet ID: ' + APP_CONFIG.SPREADSHEET_ID + '\n\n' +
+    'Status Sheet:\n' + sheetLines.join('\n') + '\n\n' +
+    'Script Properties:\n' + propLines.join('\n');
+
+  Logger.log(summary);
+  try {
+    SpreadsheetApp.getUi().alert('Diagnosa Konfigurasi RPL', summary, SpreadsheetApp.getUi().ButtonSet.OK);
+  } catch (err) {
+    // Abaikan jika dijalankan langsung dari Apps Script editor tanpa konteks UI.
+  }
+  return summary;
 }
 
 function loginUser(username, password) {
@@ -957,6 +976,7 @@ function doPost(e) {
       if (/sesi login/i.test(message)) errorCode = 'SESSION_EXPIRED';
       else if (/tidak memiliki hak akses|tidak memiliki akses/i.test(message)) errorCode = 'FORBIDDEN';
       else if (/tidak ditemukan/i.test(message)) errorCode = 'NOT_FOUND';
+      else if (/lock|terlalu banyak/i.test(message)) errorCode = 'LOCK_TIMEOUT';
       else if (/wajib|tidak valid|tidak dikenali|harus memiliki|lengkapi/i.test(message)) errorCode = 'VALIDATION_ERROR';
     }
     return apiJsonResponse_({
